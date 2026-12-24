@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Limelight 3 Control Panel</title>
 <style>
-:root{--bg:#0d1117;--card:#161b22;--bd:#30363d;--tx:#e6edf3;--mut:#8b949e;--g:#22c55e;--g2:#16a34a;--y:#eab308;--r:#ef4444;--b:#3b82f6}
-*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--bd:#30363d;--tx:#e6edf3;--mut:#8b949e;--g:#22c55e;--g2:#16a34a;--y:#eab308;--r:#ef4444;--b:#3b82f6}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#30363d #0d1117}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:#0d1117}
+::-webkit-scrollbar-thumb{background:#30363d;border-radius:4px;border:2px solid #0d1117}
+::-webkit-scrollbar-thumb:hover{background:#484f58}
+::-webkit-scrollbar-corner{background:#0d1117}
 html,body{margin:0;width:100%;overflow-x:clip;font:13.5px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
 header{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
