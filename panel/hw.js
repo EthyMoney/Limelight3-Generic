@@ -21,7 +21,7 @@ const VALID_AWB = new Set(['auto', 'incandescent', 'tungsten', 'fluorescent', 'i
 const VALID_DENOISE = new Set(['auto', 'off', 'cdn_off', 'cdn_fast', 'cdn_hq']);
 const VALID_METERING = new Set(['centre', 'spot', 'average']);
 const VALID_FLICKER = new Set(['off', '50hz', '60hz']);
-const VALID_STATUS_MODES = new Set(['off', 'on', 'slow', 'fast', 'heartbeat', 'mmc0', 'cpu']);
+const VALID_STATUS_MODES = new Set(['off', 'on', 'slow', 'fast', 'heartbeat', 'mmc0', 'cpu', 'eth-link', 'eth-act', 'eth-link-act']);
 const VALID_XHAIR_STYLES = new Set(['ring', 'cross', 'dot']);
 
 const IPV4_RE = /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/;
@@ -177,6 +177,10 @@ class LimelightHardware {
     this.thermalTripped = false;
     this.lastSafetyNotice = null;
     this.statusTimers = { green: null, yellow: null };
+    this.ethLedTimer = null;
+    this.ethPrevPkts = null;
+    this.ethActPhase = false;
+    this.ethLedLastVal = { green: null, yellow: null };
     this.identifyTimer = null;
     this.monitorTimer = null;
 
@@ -573,11 +577,60 @@ class LimelightHardware {
     }
   }
 
+  syncEthLedPoller() {
+    const need = !this.identifyTimer && ['green', 'yellow'].some((k) =>
+      String(this.config.statusLeds[k] || '').startsWith('eth-')
+    );
+    if (!need) {
+      if (this.ethLedTimer) {
+        clearInterval(this.ethLedTimer);
+        this.ethLedTimer = null;
+      }
+      this.ethPrevPkts = null;
+      this.ethActPhase = false;
+      return;
+    }
+    if (this.ethLedTimer) return;
+
+    const tick = () => {
+      const linkUp = readText('/sys/class/net/eth0/carrier', '0') === '1';
+      let traffic = false;
+      if (linkUp) {
+        const rx = parseInt(readText('/sys/class/net/eth0/statistics/rx_packets', '0'), 10) || 0;
+        const tx = parseInt(readText('/sys/class/net/eth0/statistics/tx_packets', '0'), 10) || 0;
+        const pkts = rx + tx;
+        if (this.ethPrevPkts !== null && pkts !== this.ethPrevPkts) traffic = true;
+        this.ethPrevPkts = pkts;
+      } else {
+        this.ethPrevPkts = null;
+      }
+      // Alternate on sustained traffic so the LED visibly flickers like a hardware PHY LED
+      this.ethActPhase = traffic ? !this.ethActPhase : false;
+
+      for (const which of ['green', 'yellow']) {
+        const mode = this.config.statusLeds[which];
+        if (!mode || !mode.startsWith('eth-')) continue;
+        let val = 0;
+        if (mode === 'eth-link') val = linkUp ? 1 : 0;
+        else if (mode === 'eth-act') val = (linkUp && this.ethActPhase) ? 1 : 0;
+        else if (mode === 'eth-link-act') val = linkUp ? (this.ethActPhase ? 0 : 1) : 0;
+        if (this.ethLedLastVal[which] !== val) {
+          this.writeLedSysfs(which, val, null);
+          this.ethLedLastVal[which] = val;
+        }
+      }
+    };
+
+    tick();
+    this.ethLedTimer = setInterval(tick, 75);
+  }
+
   applyStatusLed(which, mode) {
     if (this.statusTimers[which]) {
       clearInterval(this.statusTimers[which]);
       this.statusTimers[which] = null;
     }
+    this.ethLedLastVal[which] = null;
     if (mode === 'off') {
       this.writeLedSysfs(which, 0, 'none');
     } else if (mode === 'on') {
@@ -592,7 +645,10 @@ class LimelightHardware {
       }, ms);
     } else if (['heartbeat', 'mmc0', 'cpu'].includes(mode)) {
       this.writeLedSysfs(which, null, mode);
+    } else if (mode.startsWith('eth-')) {
+      this.writeLedSysfs(which, 0, 'none');
     }
+    this.syncEthLedPoller();
   }
 
   updateStatusLeds(patch, save = true) {
@@ -628,6 +684,10 @@ class LimelightHardware {
         clearInterval(this.statusTimers[k]);
         this.statusTimers[k] = null;
       }
+    }
+    if (this.ethLedTimer) {
+      clearInterval(this.ethLedTimer);
+      this.ethLedTimer = null;
     }
     let step = 0;
     this.identifyTimer = setInterval(() => {
@@ -1431,6 +1491,7 @@ print(json.dumps(out))
     this.clearIdleTimer();
     if (this.monitorTimer) clearInterval(this.monitorTimer);
     if (this.illumBlinkTimer) clearInterval(this.illumBlinkTimer);
+    if (this.ethLedTimer) clearInterval(this.ethLedTimer);
     if (this.identifyTimer) clearInterval(this.identifyTimer);
     for (const k of ['green', 'yellow']) {
       if (this.statusTimers[k]) clearInterval(this.statusTimers[k]);

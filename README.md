@@ -143,7 +143,7 @@ sudo ./install.sh [options]
 - **Camera Controls:** Resolution presets (`640×480` up to 60 fps, `1296×972` up to 46 fps, `1920×1080` up to 30 fps, `2592×1944` up to 15 fps), JPEG quality, Auto/Manual exposure (shutter µs, gain, EV), White Balance (presets + custom R/B gains), Metering (`centre`/`spot`/`average`), Anti-Flicker (`50 Hz`/`60 Hz`), Denoise, Digital Zoom (`1×–4×` ROI + Pan X/Y), Brightness/Contrast/Saturation/Sharpness, H-Flip/V-Flip/Rotate 180°.
 - **Presets & Config Backup:** Built-in *Driver Viewfinder*, *AprilTag (Low Exp)*, and *Retroreflective (Green LED)* presets; save/load/delete custom profiles and export/import full JSON configs.
 - **Illumination LEDs:** `Off`, `On`, `Blink`, and smooth gamma-corrected `Breathe` (`0.6 s–8.0 s` cycle), linked or independent Bank 0 (GPIO 18) / Bank 1 (GPIO 13) dimming, PWM frequency (`500 Hz–10 kHz`), thermal cutoff (default `75 °C` with `5 °C` hysteresis), and bench auto-off timer (default `15 min`).
-- **Status LEDs:** Independent control of Green (GPIO 5) and Yellow (GPIO 4) LEDs (`Off`, `On`, `Slow`, `Fast`, kernel `heartbeat` / `mmc0` / `cpu`) plus an **Identify Unit** flash.
+- **Status LEDs:** Independent control of Green (GPIO 5) and Yellow (GPIO 4) LEDs (`Off`, `On`, `Slow`, `Fast`, kernel `heartbeat` / `mmc0` / `cpu`, plus `Eth Link` / `Eth Act` Ethernet mirroring and a 1-click **Mirror eth0** preset) plus an **Identify Unit** flash.
 - **System, Network & Diagnostics:** Live 2-minute temp/FPS/CPU SVG sparklines, brownout/undervoltage throttle flag decoder, RAM & eMMC gauges, DHCP/Static IP + FRC team-number helper + hostname editor, hardware/GPIO/USB/I2C scanner, calibration EEPROM (`0x50`) hex viewer & `.bin` backup, live `journalctl`/`dmesg` log viewer, optional HTTP Basic Auth (salted `scrypt` hash), and guarded Reboot/Shutdown.
 
 ### Key HTTP Endpoints
@@ -155,7 +155,7 @@ sudo ./install.sh [options]
 | `GET /api/camera/snapshot[?full=1&download=1]` | Instant frame or full 5 MP JPEG snapshot |
 | `GET /api/state` | Full hardware, LED, camera, safety, auth, and telemetry state |
 | `POST /api/leds/illumination` | `{ mode: "off"\|"on"\|"blink"\|"breathe", brightness, linked, bank0, bank1, frequency, blinkMs, breatheMs }` |
-| `POST /api/leds/status` | `{ green: "off"\|"on"\|"slow"\|"fast"\|"heartbeat"\|"mmc0", yellow: ... }` |
+| `POST /api/leds/status` | `{ green: "off"\|"on"\|"slow"\|"fast"\|"heartbeat"\|"mmc0"\|"eth-link"\|"eth-act"\|"eth-link-act", yellow: ... }` |
 | `POST /api/leds/identify` | Brief alternating flash to locate the unit |
 | `POST /api/camera/config` | Update resolution, fps, exposure, AWB, ROI zoom, metering, flicker, etc. |
 | `POST /api/camera/stream` | `{ action: "start"\|"stop" }` |

@@ -326,9 +326,15 @@ hr{border:0;border-top:1px solid var(--bd);margin:10px 0}
     </section>
 
     <section class="card">
-      <h2><span>Status LEDs</span><button id="btnIdentify">Identify Unit</button></h2>
+      <h2>
+        <span>Status LEDs</span>
+        <span class="row" style="gap:6px">
+          <button id="btnMirrorEth" title="Mirror eth0 RJ45 LEDs (Green=Link, Yellow=Activity)">Mirror eth0</button>
+          <button id="btnIdentify">Identify Unit</button>
+        </span>
+      </h2>
       <div style="margin-bottom:10px">
-        <div style="font-size:12px;color:var(--mut);margin-bottom:5px">Green LED (GPIO 5 · Target)</div>
+        <div style="font-size:12px;color:var(--mut);margin-bottom:5px">Green LED (GPIO 5 · Target / Link)</div>
         <div class="seg" id="greenSeg">
           <button data-v="off">Off</button>
           <button data-v="on">On</button>
@@ -336,10 +342,12 @@ hr{border:0;border-top:1px solid var(--bd);margin:10px 0}
           <button data-v="fast">Fast</button>
           <button data-v="heartbeat">Beat</button>
           <button data-v="mmc0">eMMC</button>
+          <button data-v="eth-link">Eth Link</button>
+          <button data-v="eth-act">Eth Act</button>
         </div>
       </div>
       <div>
-        <div style="font-size:12px;color:var(--mut);margin-bottom:5px">Yellow LED (GPIO 4 · Network)</div>
+        <div style="font-size:12px;color:var(--mut);margin-bottom:5px">Yellow LED (GPIO 4 · Network / Activity)</div>
         <div class="seg" id="yellowSeg">
           <button class="yellow" data-v="off">Off</button>
           <button class="yellow" data-v="on">On</button>
@@ -347,6 +355,8 @@ hr{border:0;border-top:1px solid var(--bd);margin:10px 0}
           <button class="yellow" data-v="fast">Fast</button>
           <button class="yellow" data-v="heartbeat">Beat</button>
           <button class="yellow" data-v="cpu">CPU</button>
+          <button class="yellow" data-v="eth-link">Eth Link</button>
+          <button class="yellow" data-v="eth-act">Eth Act</button>
         </div>
       </div>
     </section>
@@ -727,6 +737,7 @@ function renderState(s, first = false) {
   // Status LEDs
   setSeg('greenSeg', 'v', s.statusLeds.green);
   setSeg('yellowSeg', 'v', s.statusLeds.yellow);
+  $('btnMirrorEth').classList.toggle('active', s.statusLeds.green === 'eth-link' && s.statusLeds.yellow === 'eth-act');
 
   // Telemetry KV (XSS-safe DOM nodes)
   const eth = (t.network || [])[0];
@@ -887,11 +898,25 @@ $('safeTemp').onchange = saveSafety;
 $('safeMin').onchange = saveSafety;
 
 // --- Status LEDs ---
+function syncMirrorEthBtn(g, y) {
+  $('btnMirrorEth').classList.toggle('active', g === 'eth-link' && y === 'eth-act');
+}
 $('greenSeg').onclick = (e) => {
-  if (e.target.dataset.v) api('/api/leds/status', { green: e.target.dataset.v }).then(() => setSeg('greenSeg', 'v', e.target.dataset.v));
+  if (e.target.dataset.v) api('/api/leds/status', { green: e.target.dataset.v }).then((d) => {
+    setSeg('greenSeg', 'v', d.green); syncMirrorEthBtn(d.green, d.yellow);
+  });
 };
 $('yellowSeg').onclick = (e) => {
-  if (e.target.dataset.v) api('/api/leds/status', { yellow: e.target.dataset.v }).then(() => setSeg('yellowSeg', 'v', e.target.dataset.v));
+  if (e.target.dataset.v) api('/api/leds/status', { yellow: e.target.dataset.v }).then((d) => {
+    setSeg('yellowSeg', 'v', d.yellow); syncMirrorEthBtn(d.green, d.yellow);
+  });
+};
+$('btnMirrorEth').onclick = () => {
+  const already = $('btnMirrorEth').classList.contains('active');
+  const next = already ? { green: 'off', yellow: 'off' } : { green: 'eth-link', yellow: 'eth-act' };
+  api('/api/leds/status', next).then((d) => {
+    setSeg('greenSeg', 'v', d.green); setSeg('yellowSeg', 'v', d.yellow); syncMirrorEthBtn(d.green, d.yellow);
+  });
 };
 $('btnIdentify').onclick = () => api('/api/leds/identify', {});
 
