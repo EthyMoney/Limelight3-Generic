@@ -70,19 +70,37 @@ Verified directly on Limelight 3 (CM4 Rev 1.1) hardware:
 
 ## Setup From a Fresh Raspberry Pi OS Image
 
-### 1. Flash Raspberry Pi OS Lite (64-bit) to the Limelight 3 eMMC
+### 1. Mount the Limelight 3 eMMC & Flash Raspberry Pi OS Lite (64-bit)
 
-1. Power off the Limelight 3 and disconnect main power.
-2. On your computer, install and run Raspberry Pi [`usbboot` (`rpiboot`)](https://github.com/raspberrypi/usbboot):
+First, power off the Limelight 3 and disconnect main power. Put the internal CM4 into USB mass-storage (bootloader) mode using **any** of the three options below:
+
+#### Option A — Limelight Hardware Manager *(easiest if you already have it)*
+If you already use Limelight on FRC, [**Limelight Hardware Manager**](https://docs.limelightvision.io/docs/resources/downloads) includes the same CM4 USB bootloader (`rpiboot`) capability built in:
+1. Plug a **USB-C** cable from your computer into the unpowered Limelight 3 (it powers on automatically in CM4 flash mode; on older revisions, hold the config button while plugging in).
+2. Open **Limelight Hardware Manager** and go to the **Flash OS** tab — clicking refresh/detect puts the CM4 into mass-storage mode and exposes the internal 8 GB eMMC as a drive on your computer.
+3. Once the Compute Module drive is mounted, open **Raspberry Pi Imager** (recommended so you can preconfigure SSH, user, and hostname) to flash it—or flash an image file directly.
+
+#### Option B — Windows (`rpiboot` standalone installer)
+1. Download and run the official Raspberry Pi Windows installer [**`rpiboot_setup.exe`**](https://github.com/raspberrypi/usbboot/raw/master/win32/rpiboot_setup.exe) (from [`raspberrypi/usbboot`](https://github.com/raspberrypi/usbboot)). This installs the CM4 USB boot driver and `rpiboot.exe` under `C:\Program Files (x86)\Raspberry Pi\`.
+2. Launch **rpiboot** from the Start Menu (or run `rpiboot.exe` from an Administrator Command Prompt/PowerShell). It will print `Waiting for BCM2835/6/7/2711/2712...`.
+3. Plug a **USB-C** cable from your PC into the unpowered Limelight 3. `rpiboot` will push the mass-storage bootloader and Windows will mount the CM4 eMMC as a removable drive *(click **Cancel** if Windows prompts to format the disk)*.
+
+#### Option C — Linux / macOS (`rpiboot`)
+1. Install or build [`raspberrypi/usbboot`](https://github.com/raspberrypi/usbboot) (e.g., `sudo apt install rpiboot` on Debian/Ubuntu, or clone and run `make` with `libusb` + `pkg-config`).
+2. Run:
    ```bash
    sudo rpiboot
    ```
-3. Plug a **USB-C** cable from your computer into the Limelight 3 (the Limelight 3 automatically enters CM4 flash mode when powered over USB-C; on older revisions hold the config button while connecting).
-4. Once the CM4 eMMC appears as a mass-storage drive, open **Raspberry Pi Imager**:
-   - Choose **Raspberry Pi OS Lite (64-bit)** (Trixie or Bookworm — Lite is strongly recommended for the 8 GB eMMC).
-   - Click **Edit Settings** to preconfigure your username, password/SSH key, and hostname.
-   - Flash to the Compute Module drive.
-5. Unplug the USB-C cable, connect **Ethernet** and **power** (4.1 V–16 V, or up to 24 V on red-button 2025 LL3 units; note the green illumination LEDs require ≥ 7 V input).
+3. Plug a **USB-C** cable from your computer into the unpowered Limelight 3 until the CM4 eMMC enumerates as a block device.
+
+#### Flash with Raspberry Pi Imager
+1. Open **Raspberry Pi Imager**:
+   - **Device:** Raspberry Pi 4 / CM4 (or No filtering)
+   - **OS:** **Raspberry Pi OS Lite (64-bit)** (Trixie or Bookworm — Lite is strongly recommended for the 8 GB eMMC)
+   - **Storage:** Select the mounted Compute Module drive
+2. Click **Edit Settings** to preconfigure your username, password/SSH key, and hostname (and enable SSH).
+3. Flash the image, safely eject, and **unplug the USB-C cable** *(the Limelight 3 stays in flash mode whenever USB-C is connected)*.
+4. Connect **Ethernet** and **power** (4.1 V–16 V, or up to 24 V on red-button 2025 LL3 units; note the green illumination LEDs require ≥ 7 V input).
 
 ### 2. Install Hardware Support & Web Panel
 
