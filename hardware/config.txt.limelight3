@@ -1,0 +1,38 @@
+# Reference /boot/firmware/config.txt block for FRC Limelight 3 (Raspberry Pi CM4)
+# Applied automatically (and idempotently) by install.sh
+
+[all]
+# Safe firmware boost for enclosed Limelight 3 ABS casing
+arm_boost=1
+
+# Disable onboard audio PWM so it never conflicts with illumination LED PWM
+dtparam=audio=off
+
+# Disable WiFi and Bluetooth (stock Limelight 3 CM4 has no wireless module)
+dtoverlay=disable-wifi
+dtoverlay=disable-bt
+
+# Enable I2C1 on GPIO 2/3 (Limelight 3 external I2C / Qwiic port)
+dtparam=i2c_arm=on
+
+# Limelight 3 Camera: OmniVision OV5647 on CSI1 (i2c0 on GPIO 44/45, EEPROM at 0x50)
+# (For Limelight 3G monochrome global shutter, replace ov5647 with ov9281)
+camera_auto_detect=0
+dtoverlay=ov5647
+
+# Limelight 3 Illumination LEDs (600 lm green, 2 independent banks, hardware PWM)
+# Bank 0: GPIO 18 (PWM0, Alt5 = func 2) -> /sys/class/pwm/pwmchip0/pwm0
+# Bank 1: GPIO 13 (PWM1, Alt0 = func 4) -> /sys/class/pwm/pwmchip0/pwm1
+dtoverlay=pwm-2chan,pin=18,func=2,pin2=13,func2=4
+
+# Limelight 3 Status LEDs (active-low)
+# Green status LED:  GPIO 5 -> /sys/class/leds/ll-green
+# Yellow status LED: GPIO 4 -> /sys/class/leds/ll-yellow
+dtoverlay=gpio-led,gpio=5,label=ll-green,active_low=1,trigger=none
+dtoverlay=gpio-led,gpio=4,label=ll-yellow,active_low=1,trigger=none
+
+[cm4]
+# Enable host mode on the BCM2711 built-in XHCI USB controller
+otg_mode=1
+
+[all]

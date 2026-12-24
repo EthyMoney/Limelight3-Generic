@@ -1,0 +1,10 @@
+# Local runtime state & secrets (may contain scrypt password hash)
+panel/config.json
+panel/config.json.tmp
+config.json
+
+# OS / editor artifacts
+.DS_Store
+*.swp
+*.bak
+*~

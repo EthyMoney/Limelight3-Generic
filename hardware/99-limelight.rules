@@ -1,0 +1,2 @@
+# Allow gpio group to control Limelight 3 status LEDs (ll-green, ll-yellow) and CM4 LEDs
+SUBSYSTEM=="leds", KERNEL=="ll-*|ACT|PWR", ACTION=="add|change", RUN+="/bin/sh -c 'chgrp gpio /sys%p/brightness /sys%p/trigger 2>/dev/null; chmod 0664 /sys%p/brightness /sys%p/trigger 2>/dev/null'"

@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Limelight 3 Control Panel</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--bd:#30363d;--tx:#e6edf3;--mut:#8b949e;--g:#22c55e;--g2:#16a34a;--y:#eab308;--r:#ef4444;--b:#3b82f6}
+*{box-sizing:border-box}
+body{margin:0;font:13.5px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bd)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g)}
+.dot.off{background:var(--r);box-shadow:none}
+.pills{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+.pill{padding:3px 8px;border-radius:99px;background:#21262d;border:1px solid var(--bd);color:var(--tx);font-variant-numeric:tabular-nums}
+.pill.warn{border-color:var(--y);color:var(--y)}
+.pill.err{border-color:var(--r);color:var(--r)}
+.pill.ok{border-color:var(--g);color:var(--g)}
+main{display:grid;grid-template-columns:minmax(310px,1.35fr) minmax(310px,1fr);gap:14px;padding:14px;max-width:1440px;margin:0 auto}
+@media(max-width:940px){main{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px}
+.card h2{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.view{position:relative;background:#010409;border:1px solid var(--bd);border-radius:6px;aspect-ratio:4/3;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.view.pick{cursor:crosshair}
+.view img{width:100%;height:100%;object-fit:contain;display:block}
+.view .overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+.view.xhair .overlay{display:block}
+.view .placeholder{color:var(--mut);font-size:13px;text-align:center;padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:520px){.grid2,.grid3{grid-template-columns:1fr}}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+label.inline{flex-direction:row;align-items:center;gap:6px;color:var(--tx)}
+.val{color:var(--tx);font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--g)}
+select,input[type=number],input[type=text],input[type=password]{background:#0d1117;color:var(--tx);border:1px solid var(--bd);border-radius:5px;padding:5px 7px;font-size:12.5px;min-width:0}
+button{background:#21262d;color:var(--tx);border:1px solid var(--bd);border-radius:5px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#6e7681;background:#292f37}
+button.active,button.primary{background:var(--g2);border-color:var(--g);color:#fff}
+button.yellow.active{background:#a16207;border-color:var(--y);color:#fff}
+button.danger{border-color:#7f1d1d;color:#fca5a5}
+button.danger:hover{background:#7f1d1d;color:#fff}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-right:1px solid var(--bd);border-radius:0}
+.seg button:last-child{border-right:0}
+.tabs{display:flex;border-bottom:1px solid var(--bd);margin:-4px 0 12px;gap:2px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:7px 11px;color:var(--mut)}
+.tabs button.active{background:none;color:var(--tx);border-bottom-color:var(--g)}
+.subbox{margin-top:10px;padding:9px;background:#0d1117;border:1px solid var(--bd);border-radius:6px}
+.bar{height:6px;background:#21262d;border-radius:3px;overflow:hidden;margin-top:4px}
+.bar>i{display:block;height:100%;background:var(--g);width:0}
+.bar.warn>i{background:var(--y)}
+.bar.err>i{background:var(--r)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px;margin:0}
+.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;word-break:break-all}
+.sparks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.spark{background:#0d1117;border:1px solid var(--bd);border-radius:6px;padding:6px 8px}
+.spark-hd{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-bottom:4px}
+.spark svg{display:block;width:100%;height:38px}
+pre{margin:8px 0 0;padding:8px;background:#0d1117;border:1px solid var(--bd);border-radius:5px;font:11px/1.4 ui-monospace,monospace;overflow:auto;max-height:220px;color:#c9d1d9;white-space:pre}
+.msg{font-size:12px;color:var(--y);margin-top:6px;min-height:16px}
+.msg.ok{color:var(--g)}
+.msg.err{color:var(--r)}
+.hide{display:none!important}
+hr{border:0;border-top:1px solid var(--bd);margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="dot" id="connDot"></span>
+    <span>Limelight 3</span>
+    <span id="hostTag" style="color:var(--mut);font-weight:400;font-size:13px"></span>
+  </div>
+  <div class="pills">
+    <span class="pill" id="tempPill">--°C</span>
+    <span class="pill" id="cpuPill">CPU --%</span>
+    <span class="pill" id="memPill">RAM --</span>
+    <span class="pill" id="diskPill">eMMC --</span>
+    <span class="pill" id="fpsPill">0 FPS</span>
+    <span class="pill hide" id="authPill">Auth On</span>
+    <span class="pill hide" id="thrPill"></span>
+  </div>
+</header>
+
+<main>
+  <div class="col">
+    <section class="card">
+      <h2>
+        <span>OV5647 Live View</span>
+        <span id="camDet" style="font-weight:400;text-transform:none;letter-spacing:0"></span>
+      </h2>
+      <div class="view" id="viewBox">
+        <img id="streamImg" class="hide" alt="Limelight 3 Camera Stream">
+        <div class="placeholder" id="streamPh">Stream stopped — click <b>Start Stream</b> to view live feed.</div>
+        <svg class="overlay" id="xhairSvg" aria-hidden="true">
+          <line id="xhV" x1="50%" y1="0%" x2="50%" y2="100%" stroke="#22c55e" stroke-width="1.5" stroke-opacity="0.8"/>
+          <line id="xhH" x1="0%" y1="50%" x2="100%" y2="50%" stroke="#22c55e" stroke-width="1.5" stroke-opacity="0.8"/>
+          <circle id="xhR" cx="50%" cy="50%" r="24" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-opacity="0.8"/>
+          <circle id="xhD" cx="50%" cy="50%" r="3" fill="#22c55e" fill-opacity="0.9" class="hide"/>
+        </svg>
+      </div>
+      <div class="row" style="margin-top:10px;justify-content:space-between">
+        <div class="row">
+          <button id="btnStream" class="primary">Start Stream</button>
+          <button id="btnSnap">Snapshot</button>
+          <button id="btnSnapFull">5MP Still</button>
+          <button id="btnCopyUrl" title="Copy MJPEG stream URL">Copy URL</button>
+        </div>
+        <div class="row">
+          <label class="inline"><input type="checkbox" id="chkXhair"> Crosshair</label>
+          <button id="btnXhairTune">Align</button>
+        </div>
+      </div>
+
+      <div class="subbox hide" id="xhairBox">
+        <div class="grid3">
+          <label>Style
+            <select id="xhStyle">
+              <option value="ring">Cross + Ring</option>
+              <option value="cross">Cross Only</option>
+              <option value="dot">Precision Dot</option>
+            </select>
+          </label>
+          <label>Offset X <span class="val" id="xhXVal">0%</span>
+            <input type="range" id="xhX" min="-50" max="50" step="0.5" value="0">
+          </label>
+          <label>Offset Y <span class="val" id="xhYVal">0%</span>
+            <input type="range" id="xhY" min="-50" max="50" step="0.5" value="0">
+          </label>
+        </div>
+        <div class="row" style="margin-top:8px;justify-content:space-between">
+          <span style="font-size:11.5px;color:var(--mut)">Tip: click anywhere on the viewfinder to place crosshair</span>
+          <button id="btnXhCenter">Reset (0, 0)</button>
+        </div>
+      </div>
+
+      <div class="subbox" style="margin-top:10px">
+        <div class="row" style="justify-content:space-between">
+          <div class="row" style="flex:1">
+            <span style="font-size:12px;color:var(--mut);font-weight:600">PRESETS</span>
+            <select id="profSel" style="flex:1;min-width:140px"></select>
+            <button id="btnProfApply" class="primary">Load</button>
+            <button id="btnProfSave">Save</button>
+            <button id="btnProfDel" class="danger">Del</button>
+          </div>
+          <div class="row">
+            <button id="btnExport">Export</button>
+            <button id="btnImport">Import</button>
+            <input type="file" id="impFile" accept=".json,application/json" class="hide">
+          </div>
+        </div>
+      </div>
+      <div class="msg" id="camMsg"></div>
+    </section>
+
+    <section class="card">
+      <h2><span>Camera Settings</span><button id="btnCamReset">Reset Defaults</button></h2>
+      <div class="grid3">
+        <label>Resolution
+          <select id="camRes">
+            <option value="640x480">640×480 (60fps)</option>
+            <option value="1296x972">1296×972 (46fps)</option>
+            <option value="1920x1080">1920×1080 (30fps)</option>
+            <option value="2592x1944">2592×1944 (15fps)</option>
+          </select>
+        </label>
+        <label>Framerate <span class="val" id="fpsVal">30</span>
+          <input type="range" id="camFps" min="5" max="60" value="30">
+        </label>
+        <label>JPEG Quality <span class="val" id="qualVal">80</span>
+          <input type="range" id="camQual" min="20" max="95" value="80">
+        </label>
+      </div>
+      <div class="grid3" style="margin-top:10px">
+        <label>Exposure
+          <select id="camExpMode">
+            <option value="auto">Auto</option>
+            <option value="manual">Manual</option>
+          </select>
+        </label>
+        <label id="evWrap">EV Comp <span class="val" id="evVal">0</span>
+          <input type="range" id="camEv" min="-4" max="4" step="0.5" value="0">
+        </label>
+        <label id="shutterWrap" class="hide">Shutter (µs) <span class="val" id="shutterVal">10000</span>
+          <input type="range" id="camShutter" min="200" max="60000" step="200" value="10000">
+        </label>
+        <label id="gainWrap" class="hide">Gain <span class="val" id="gainVal">2.0</span>
+          <input type="range" id="camGain" min="1" max="16" step="0.5" value="2">
+        </label>
+        <label>White Balance
+          <select id="camAwb">
+            <option value="auto">Auto</option>
+            <option value="daylight">Daylight</option>
+            <option value="cloudy">Cloudy</option>
+            <option value="tungsten">Tungsten</option>
+            <option value="fluorescent">Fluorescent</option>
+            <option value="indoor">Indoor</option>
+            <option value="custom">Custom Gains</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid2 hide" id="awbGainsWrap" style="margin-top:8px">
+        <label>Red Gain <span class="val" id="awbRVal">1.5</span><input type="range" id="camAwbR" min="0.5" max="4" step="0.1" value="1.5"></label>
+        <label>Blue Gain <span class="val" id="awbBVal">1.5</span><input type="range" id="camAwbB" min="0.5" max="4" step="0.1" value="1.5"></label>
+      </div>
+      <div class="grid3" style="margin-top:10px">
+        <label>Metering
+          <select id="camMeter">
+            <option value="centre">Centre</option>
+            <option value="spot">Spot</option>
+            <option value="average">Average</option>
+          </select>
+        </label>
+        <label>Anti-Flicker
+          <select id="camFlicker">
+            <option value="off">Off</option>
+            <option value="60hz">60 Hz (US)</option>
+            <option value="50hz">50 Hz (EU/UK)</option>
+          </select>
+        </label>
+        <label>Denoise
+          <select id="camDenoise">
+            <option value="auto">Auto</option>
+            <option value="cdn_fast">Fast</option>
+            <option value="cdn_off">Color Off</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid3" style="margin-top:10px">
+        <label>Digital Zoom <span class="val" id="zoomVal">1.0x</span>
+          <input type="range" id="camZoom" min="1" max="4" step="0.25" value="1">
+        </label>
+        <label>ROI Pan X <span class="val" id="panXVal">0</span>
+          <input type="range" id="camPanX" min="-1" max="1" step="0.1" value="0">
+        </label>
+        <label>ROI Pan Y <span class="val" id="panYVal">0</span>
+          <input type="range" id="camPanY" min="-1" max="1" step="0.1" value="0">
+        </label>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <label>Brightness <span class="val" id="briVal">0</span><input type="range" id="camBri" min="-1" max="1" step="0.05" value="0"></label>
+        <label>Contrast <span class="val" id="conVal">1</span><input type="range" id="camCon" min="0" max="2" step="0.05" value="1"></label>
+        <label>Saturation <span class="val" id="satVal">1</span><input type="range" id="camSat" min="0" max="2" step="0.05" value="1"></label>
+        <label>Sharpness <span class="val" id="shaVal">1</span><input type="range" id="camSha" min="0" max="2" step="0.05" value="1"></label>
+      </div>
+      <div class="row" style="margin-top:10px;justify-content:space-between">
+        <div class="row">
+          <label class="inline"><input type="checkbox" id="camHflip"> H-Flip</label>
+          <label class="inline"><input type="checkbox" id="camVflip"> V-Flip</label>
+          <label class="inline"><input type="checkbox" id="camRot180"> Rotate 180°</label>
+        </div>
+        <button id="btnCamApply" class="primary">Apply Camera Settings</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card">
+      <h2><span>Illumination LEDs (600 lm Green)</span><span id="pwmStat" style="font-weight:400;text-transform:none"></span></h2>
+      <div class="row" style="justify-content:space-between">
+        <div class="seg" id="illumModeSeg">
+          <button data-mode="off">Off</button>
+          <button data-mode="on">On</button>
+          <button data-mode="blink">Blink</button>
+          <button data-mode="breathe">Breathe</button>
+        </div>
+        <label class="inline"><input type="checkbox" id="illumLinked" checked> Link Banks</label>
+      </div>
+      <div id="illumMasterWrap" style="margin-top:10px">
+        <label>Brightness <span class="val" id="illumBriVal">30%</span>
+          <input type="range" id="illumBri" min="0" max="100" value="30">
+        </label>
+      </div>
+      <div id="illumSplitWrap" class="grid2 hide" style="margin-top:10px">
+        <label>Bank 0 (GPIO 18) <span class="val" id="bank0Val">30%</span>
+          <input type="range" id="illumBank0" min="0" max="100" value="30">
+        </label>
+        <label>Bank 1 (GPIO 13) <span class="val" id="bank1Val">30%</span>
+          <input type="range" id="illumBank1" min="0" max="100" value="30">
+        </label>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <label>PWM Frequency
+          <select id="illumFreq">
+            <option value="500">500 Hz</option>
+            <option value="1000" selected>1000 Hz (Default)</option>
+            <option value="2000">2000 Hz</option>
+            <option value="5000">5000 Hz</option>
+            <option value="10000">10 kHz</option>
+          </select>
+        </label>
+        <label id="blinkWrap">Blink Interval <span class="val" id="blinkVal">250 ms</span>
+          <input type="range" id="illumBlink" min="50" max="1500" step="50" value="250">
+        </label>
+        <label id="breatheWrap" class="hide">Breathe Cycle <span class="val" id="breatheVal">2.5 s</span>
+          <input type="range" id="illumBreathe" min="600" max="8000" step="100" value="2500">
+        </label>
+      </div>
+      <div class="subbox">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:11.5px;color:var(--mut);font-weight:600">THERMAL &amp; BENCH SAFETY</span>
+          <span class="pill hide" id="autoOffPill"></span>
+        </div>
+        <div class="grid2">
+          <label>Thermal Cutoff (°C, 0=off)
+            <input type="number" id="safeTemp" min="0" max="85" step="1" value="75">
+          </label>
+          <label>Auto-Off Timer (min, 0=off)
+            <input type="number" id="safeMin" min="0" max="120" step="1" value="15">
+          </label>
+        </div>
+      </div>
+      <div class="msg" id="pwmMsg"></div>
+    </section>
+
+    <section class="card">
+      <h2><span>Status LEDs</span><button id="btnIdentify">Identify Unit</button></h2>
+      <div style="margin-bottom:10px">
+        <div style="font-size:12px;color:var(--mut);margin-bottom:5px">Green LED (GPIO 5 · Target)</div>
+        <div class="seg" id="greenSeg">
+          <button data-v="off">Off</button>
+          <button data-v="on">On</button>
+          <button data-v="slow">Slow</button>
+          <button data-v="fast">Fast</button>
+          <button data-v="heartbeat">Beat</button>
+          <button data-v="mmc0">eMMC</button>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--mut);margin-bottom:5px">Yellow LED (GPIO 4 · Network)</div>
+        <div class="seg" id="yellowSeg">
+          <button class="yellow" data-v="off">Off</button>
+          <button class="yellow" data-v="on">On</button>
+          <button class="yellow" data-v="slow">Slow</button>
+          <button class="yellow" data-v="fast">Fast</button>
+          <button class="yellow" data-v="heartbeat">Beat</button>
+          <button class="yellow" data-v="cpu">CPU</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span>System Telemetry</span><span id="uptimeTag" style="font-weight:400;text-transform:none"></span></h2>
+      <div class="sparks">
+        <div class="spark">
+          <div class="spark-hd"><span>SoC Temp (2m)</span><span class="val" id="spTempVal">--°C</span></div>
+          <svg viewBox="0 0 120 38" preserveAspectRatio="none"><polyline id="spTempLine" fill="none" stroke="#eab308" stroke-width="1.8" points=""/></svg>
+        </div>
+        <div class="spark">
+          <div class="spark-hd"><span>FPS / CPU (2m)</span><span class="val" id="spFpsVal">0 FPS</span></div>
+          <svg viewBox="0 0 120 38" preserveAspectRatio="none">
+            <polyline id="spCpuLine" fill="none" stroke="#3b82f6" stroke-width="1.4" stroke-opacity="0.7" points=""/>
+            <polyline id="spFpsLine" fill="none" stroke="#22c55e" stroke-width="1.8" points=""/>
+          </svg>
+        </div>
+      </div>
+      <dl class="kv" id="sysKv"></dl>
+      <div style="margin-top:8px">
+        <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--mut)">Memory</span><span id="memBarTxt"></span></div>
+        <div class="bar" id="memBar"><i></i></div>
+      </div>
+      <div style="margin-top:8px">
+        <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--mut)">eMMC Root (/)</span><span id="diskBarTxt"></span></div>
+        <div class="bar" id="diskBar"><i></i></div>
+      </div>
+      <div class="row" style="margin-top:10px;justify-content:flex-end">
+        <button id="btnReboot" class="danger">Reboot</button>
+        <button id="btnPoweroff" class="danger">Shutdown</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tabs" id="mgmtTabs">
+        <button class="active" data-tab="net">Network</button>
+        <button data-tab="diag">Hardware &amp; EEPROM</button>
+        <button data-tab="logs">Logs</button>
+        <button data-tab="auth">Security</button>
+      </div>
+
+      <div id="tab-net">
+        <div class="grid2">
+          <label>Hostname (.local)
+            <input type="text" id="netHost" placeholder="limelight">
+          </label>
+          <label>IPv4 Assignment
+            <select id="netMode">
+              <option value="dhcp">DHCP (Automatic)</option>
+              <option value="static">Static IP</option>
+            </select>
+          </label>
+        </div>
+        <div id="netStaticWrap" class="hide" style="margin-top:10px">
+          <div class="subbox" style="margin-top:0;margin-bottom:8px">
+            <div class="row">
+              <span style="font-size:11.5px;color:var(--mut);font-weight:600">FRC HELPER</span>
+              <input type="number" id="frcTeam" placeholder="Team #" min="1" max="25599" style="width:88px">
+              <input type="number" id="frcUnit" placeholder="Last octet" min="2" max="254" value="11" style="width:74px">
+              <button id="btnFrcFill">Fill 10.TE.AM.xx</button>
+            </div>
+          </div>
+          <div class="grid2">
+            <label>Static IPv4 <input type="text" id="netIp" placeholder="10.0.0.11"></label>
+            <label>CIDR Prefix <input type="number" id="netPrefix" min="8" max="30" value="24"></label>
+            <label>Gateway (optional) <input type="text" id="netGw" placeholder="10.0.0.1"></label>
+            <label>DNS (optional) <input type="text" id="netDns" placeholder="8.8.8.8"></label>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px;justify-content:space-between">
+          <button id="btnNetReload">Reload</button>
+          <button id="btnNetApply" class="primary">Apply Network</button>
+        </div>
+        <div class="msg" id="netMsg"></div>
+      </div>
+
+      <div id="tab-diag" class="hide">
+        <div class="row">
+          <button id="btnHwRefresh">Inspect Hardware</button>
+          <button id="btnI2cScan">Scan I2C</button>
+          <select id="eepSize">
+            <option value="256">EEPROM 256 B</option>
+            <option value="512">EEPROM 512 B</option>
+            <option value="1024">EEPROM 1 KB</option>
+            <option value="4096">EEPROM 4 KB</option>
+          </select>
+          <button id="btnEepRead">Read 0x50</button>
+          <button id="btnEepDl">Backup .bin</button>
+        </div>
+        <pre id="diagOut">Click a diagnostic action above.</pre>
+      </div>
+
+      <div id="tab-logs" class="hide">
+        <div class="row" style="justify-content:space-between">
+          <div class="row">
+            <select id="logSrc">
+              <option value="service">Service (limelight-panel)</option>
+              <option value="kernel">Kernel Warnings / Errors (dmesg)</option>
+            </select>
+            <select id="logLines">
+              <option value="50">50 lines</option>
+              <option value="100" selected>100 lines</option>
+              <option value="200">200 lines</option>
+            </select>
+          </div>
+          <button id="btnLogRefresh" class="primary">Refresh Logs</button>
+        </div>
+        <pre id="logOut">Click Refresh Logs to load recent entries.</pre>
+      </div>
+
+      <div id="tab-auth" class="hide">
+        <div style="font-size:12px;color:var(--mut);margin-bottom:8px" id="authDesc">
+          HTTP Basic Auth protects all UI pages, MJPEG stream, and device actions.
+        </div>
+        <div class="grid2">
+          <label>Username <input type="text" id="authUser" value="admin" autocomplete="username"></label>
+          <label>Password <input type="password" id="authPass" placeholder="Min 4 characters" autocomplete="new-password"></label>
+        </div>
+        <div class="row" style="margin-top:10px;justify-content:space-between">
+          <button id="btnAuthDisable" class="danger">Disable Auth</button>
+          <button id="btnAuthEnable" class="primary">Enable / Update Auth</button>
+        </div>
+        <div class="msg" id="authMsg"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let state = null;
+let streamOn = false;
+let illumDebounce = null;
+let hist = [];
+
+async function api(url, body) {
+  const opts = body !== undefined
+    ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+    : {};
+  const r = await fetch(url, opts);
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || r.statusText);
+  return d;
+}
+
+function setMsg(id, text, cls = '') {
+  const el = $(id);
+  el.textContent = text || '';
+  el.className = 'msg' + (cls ? ' ' + cls : '');
+}
+
+function fmtBytes(b) {
+  if (!b) return '0 B';
+  const u = ['B', 'KB', 'MB', 'GB'];
+  let i = 0, v = b;
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+  return `${v.toFixed(i >= 2 ? 1 : 0)} ${u[i]}`;
+}
+
+function fmtUptime(s) {
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  return (d ? d + 'd ' : '') + `${h}h ${m}m`;
+}
+
+function setSeg(segId, attr, val) {
+  for (const b of $(segId).querySelectorAll('button')) {
+    b.classList.toggle('active', b.dataset[attr] === val);
+  }
+}
+
+function updateBar(id, pct) {
+  const el = $(id);
+  el.classList.toggle('warn', pct >= 75 && pct < 90);
+  el.classList.toggle('err', pct >= 90);
+  el.firstElementChild.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+}
+
+function renderSpark(lineId, vals, minV, maxV) {
+  if (!vals.length) return;
+  const span = Math.max(1, maxV - minV);
+  const n = Math.max(1, vals.length - 1);
+  const pts = vals.map((v, i) => {
+    const x = (i / n) * 120;
+    const y = 35 - ((Math.min(maxV, Math.max(minV, v)) - minV) / span) * 32;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  $(lineId).setAttribute('points', pts);
+}
+
+function renderHistory() {
+  if (!hist.length) return;
+  const temps = hist.map((h) => h.tempC);
+  const cpus = hist.map((h) => h.cpu);
+  const fpss = hist.map((h) => h.fps);
+  const last = hist[hist.length - 1];
+  const tMin = Math.min(35, Math.floor(Math.min(...temps) - 2));
+  const tMax = Math.max(75, Math.ceil(Math.max(...temps) + 2));
+  renderSpark('spTempLine', temps, tMin, tMax);
+  renderSpark('spCpuLine', cpus, 0, 100);
+  renderSpark('spFpsLine', fpss, 0, Math.max(30, ...fpss));
+  $('spTempVal').textContent = `${last.tempC.toFixed(1)}°C`;
+  $('spFpsVal').textContent = `${last.fps} FPS · ${last.cpu}%`;
+}
+
+function renderCrosshair(xh) {
+  $('chkXhair').checked = !!xh.enabled;
+  $('viewBox').classList.toggle('xhair', !!xh.enabled);
+  const cx = `${(50 + Number(xh.x || 0)).toFixed(1)}%`;
+  const cy = `${(50 + Number(xh.y || 0)).toFixed(1)}%`;
+  $('xhV').setAttribute('x1', cx); $('xhV').setAttribute('x2', cx);
+  $('xhH').setAttribute('y1', cy); $('xhH').setAttribute('y2', cy);
+  $('xhR').setAttribute('cx', cx); $('xhR').setAttribute('cy', cy);
+  $('xhD').setAttribute('cx', cx); $('xhD').setAttribute('cy', cy);
+  $('xhV').classList.toggle('hide', xh.style === 'dot');
+  $('xhH').classList.toggle('hide', xh.style === 'dot');
+  $('xhR').classList.toggle('hide', xh.style === 'cross');
+  $('xhD').classList.toggle('hide', xh.style !== 'dot');
+  $('xhStyle').value = xh.style || 'ring';
+  $('xhX').value = xh.x || 0; $('xhXVal').textContent = `${xh.x || 0}%`;
+  $('xhY').value = xh.y || 0; $('xhYVal').textContent = `${xh.y || 0}%`;
+}
+
+function toggleStreamUI(on) {
+  streamOn = on;
+  const img = $('streamImg'), ph = $('streamPh'), btn = $('btnStream');
+  if (on) {
+    img.src = `/stream.mjpg?t=${Date.now()}`;
+    img.classList.remove('hide');
+    ph.classList.add('hide');
+    btn.textContent = 'Stop Stream';
+    btn.classList.remove('primary');
+  } else {
+    img.removeAttribute('src');
+    img.classList.add('hide');
+    ph.classList.remove('hide');
+    btn.textContent = 'Start Stream';
+    btn.classList.add('primary');
+  }
+}
+
+function syncCameraControls(c) {
+  $('camRes').value = c.resolution;
+  const maxFps = { '640x480': 60, '1296x972': 46, '1920x1080': 30, '2592x1944': 15 }[c.resolution] || 30;
+  $('camFps').max = maxFps;
+  $('camFps').value = c.framerate; $('fpsVal').textContent = c.framerate;
+  $('camQual').value = c.quality; $('qualVal').textContent = c.quality;
+  $('camExpMode').value = c.exposureMode;
+  $('evWrap').classList.toggle('hide', c.exposureMode === 'manual');
+  $('shutterWrap').classList.toggle('hide', c.exposureMode !== 'manual');
+  $('gainWrap').classList.toggle('hide', c.exposureMode !== 'manual');
+  $('camEv').value = c.ev; $('evVal').textContent = c.ev;
+  $('camShutter').value = c.shutter; $('shutterVal').textContent = c.shutter;
+  $('camGain').value = c.gain; $('gainVal').textContent = c.gain;
+  $('camAwb').value = c.awb;
+  $('awbGainsWrap').classList.toggle('hide', c.awb !== 'custom');
+  $('camAwbR').value = c.awbRed; $('awbRVal').textContent = c.awbRed;
+  $('camAwbB').value = c.awbBlue; $('awbBVal').textContent = c.awbBlue;
+  $('camMeter').value = c.metering || 'centre';
+  $('camFlicker').value = c.flicker || 'off';
+  $('camDenoise').value = c.denoise || 'auto';
+  $('camZoom').value = c.zoom || 1; $('zoomVal').textContent = `${Number(c.zoom || 1).toFixed(2).replace(/\.00$/, '.0')}x`;
+  $('camPanX').value = c.panX || 0; $('panXVal').textContent = c.panX || 0;
+  $('camPanY').value = c.panY || 0; $('panYVal').textContent = c.panY || 0;
+  $('camBri').value = c.brightness; $('briVal').textContent = c.brightness;
+  $('camCon').value = c.contrast; $('conVal').textContent = c.contrast;
+  $('camSat').value = c.saturation; $('satVal').textContent = c.saturation;
+  $('camSha').value = c.sharpness; $('shaVal').textContent = c.sharpness;
+  $('camHflip').checked = !!c.hflip;
+  $('camVflip').checked = !!c.vflip;
+  $('camRot180').checked = c.rotation === 180;
+}
+
+function renderProfiles(list) {
+  const sel = $('profSel');
+  const prev = sel.value;
+  sel.textContent = '';
+  for (const name of (list || [])) {
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name;
+    sel.append(opt);
+  }
+  if (prev && list.includes(prev)) sel.value = prev;
+}
+
+function renderState(s, first = false) {
+  state = s;
+  $('connDot').classList.remove('off');
+  const t = s.telemetry;
+  $('hostTag').textContent = t.hostname;
+  $('uptimeTag').textContent = `Up ${fmtUptime(t.uptimeSec)}`;
+
+  const tp = $('tempPill');
+  tp.textContent = `${t.tempC.toFixed(1)}°C`;
+  tp.className = 'pill' + (t.tempC >= 75 ? ' err' : t.tempC >= 65 ? ' warn' : '');
+
+  $('cpuPill').textContent = `CPU ${t.cpuPercent}%`;
+  const memPct = t.memTotal ? Math.round((t.memUsed / t.memTotal) * 100) : 0;
+  $('memPill').textContent = `RAM ${memPct}%`;
+  const rootDisk = (t.disks || []).find((d) => d.mount === '/') || {};
+  $('diskPill').textContent = `eMMC ${rootDisk.percent ?? '--'}%`;
+  $('fpsPill').textContent = `${s.camera.fps} FPS`;
+
+  const ap = $('authPill');
+  ap.classList.toggle('hide', !s.auth?.enabled);
+  if (s.auth?.enabled) {
+    ap.className = 'pill ok';
+    ap.textContent = s.auth.fromEnv ? 'Auth (env)' : 'Auth On';
+  }
+
+  const thr = $('thrPill');
+  if (t.throttled && t.throttled.flags.length) {
+    thr.textContent = t.throttled.flags[0];
+    thr.className = 'pill ' + (t.throttled.active ? 'err' : 'warn');
+  } else {
+    thr.classList.add('hide');
+  }
+
+  $('camDet').textContent = s.camera.detected ? s.camera.detected.split('(')[0].trim() : '';
+  if (s.camera.error) setMsg('camMsg', s.camera.error, 'err');
+
+  // Append live telemetry sample to sparkline
+  if (!first) {
+    hist.push({ t: Math.floor(Date.now() / 1000), tempC: t.tempC, cpu: t.cpuPercent, fps: s.camera.fps });
+    if (hist.length > 60) hist.shift();
+    renderHistory();
+  }
+
+  // Illumination LEDs & Safety
+  const ill = s.illumination;
+  setSeg('illumModeSeg', 'mode', ill.mode);
+  $('illumLinked').checked = ill.linked;
+  $('illumMasterWrap').classList.toggle('hide', !ill.linked);
+  $('illumSplitWrap').classList.toggle('hide', ill.linked);
+  $('blinkWrap').classList.toggle('hide', ill.mode === 'breathe');
+  $('breatheWrap').classList.toggle('hide', ill.mode !== 'breathe');
+  if (first) {
+    $('illumBri').value = ill.brightness; $('illumBriVal').textContent = `${ill.brightness}%`;
+    $('illumBank0').value = ill.bank0; $('bank0Val').textContent = `${ill.bank0}%`;
+    $('illumBank1').value = ill.bank1; $('bank1Val').textContent = `${ill.bank1}%`;
+    $('illumFreq').value = String(ill.frequency);
+    $('illumBlink').value = ill.blinkMs; $('blinkVal').textContent = `${ill.blinkMs} ms`;
+    const bms = ill.breatheMs || 2500;
+    $('illumBreathe').value = bms; $('breatheVal').textContent = `${(bms / 1000).toFixed(1)} s`;
+    $('safeTemp').value = s.safety.thermalCutoffC;
+    $('safeMin').value = s.safety.autoOffMin;
+    $('authUser').value = s.auth.username || 'admin';
+    syncCameraControls(s.camera);
+    renderCrosshair(s.crosshair);
+    renderProfiles(s.profiles);
+  }
+  $('pwmStat').textContent = s.safety.thermalTripped ? 'THERMAL TRIPPED' : (ill.ready ? 'HW PWM Ready' : 'PWM Offline');
+  const aop = $('autoOffPill');
+  if (s.safety.autoOffRemainingSec !== null) {
+    const m = Math.floor(s.safety.autoOffRemainingSec / 60), sec = s.safety.autoOffRemainingSec % 60;
+    aop.textContent = `Auto-off ${m}:${String(sec).padStart(2, '0')}`;
+    aop.className = 'pill warn';
+  } else {
+    aop.classList.add('hide');
+  }
+  if (ill.error) setMsg('pwmMsg', ill.error, 'err');
+  else if (s.safety.notice) setMsg('pwmMsg', s.safety.notice);
+
+  // Auth tab state
+  if (s.auth.fromEnv) {
+    $('authDesc').textContent = `Basic Auth enforced via PANEL_AUTH env var (user: ${s.auth.username}). Edit systemd unit to change.`;
+    $('btnAuthEnable').disabled = true;
+    $('btnAuthDisable').disabled = true;
+  } else {
+    $('authDesc').textContent = s.auth.enabled
+      ? `Basic Auth is ENABLED for user "${s.auth.username}".`
+      : 'Basic Auth is currently OFF. Set a username and password to protect this panel.';
+    $('btnAuthEnable').disabled = false;
+    $('btnAuthDisable').disabled = !s.auth.enabled;
+  }
+
+  // Status LEDs
+  setSeg('greenSeg', 'v', s.statusLeds.green);
+  setSeg('yellowSeg', 'v', s.statusLeds.yellow);
+
+  // Telemetry KV (XSS-safe DOM nodes)
+  const eth = (t.network || [])[0];
+  const rows = [
+    ['Model', t.model],
+    ['Kernel', t.kernel],
+    ['CPU Clock', `${t.cpuMhz} MHz (load ${t.loadAvg.join(', ')})`],
+    ['Network', eth ? `${eth.name}: ${eth.ipv4.join(', ') || 'no IP'} (${eth.speed || eth.state})` : 'None'],
+    ['Throttle', t.throttled.flags.length ? t.throttled.flags.join(', ') : 'OK (0x0)'],
+  ];
+  const kv = $('sysKv');
+  kv.textContent = '';
+  for (const [k, v] of rows) {
+    const dt = document.createElement('dt'); dt.textContent = k;
+    const dd = document.createElement('dd'); dd.textContent = v;
+    kv.append(dt, dd);
+  }
+  $('memBarTxt').textContent = `${fmtBytes(t.memUsed)} / ${fmtBytes(t.memTotal)} (${memPct}%)`;
+  updateBar('memBar', memPct);
+  if (rootDisk.total) {
+    $('diskBarTxt').textContent = `${fmtBytes(rootDisk.used)} / ${fmtBytes(rootDisk.total)} (${rootDisk.percent}% · ${fmtBytes(rootDisk.avail)} free)`;
+    updateBar('diskBar', rootDisk.percent);
+  }
+}
+
+function sendIllum(patch, immediate = false) {
+  const run = () => api('/api/leds/illumination', patch).then((d) => {
+    if (state) state.illumination = d;
+    setSeg('illumModeSeg', 'mode', d.mode);
+    $('blinkWrap').classList.toggle('hide', d.mode === 'breathe');
+    $('breatheWrap').classList.toggle('hide', d.mode !== 'breathe');
+    setMsg('pwmMsg', d.error || '');
+  }).catch((e) => setMsg('pwmMsg', e.message, 'err'));
+  clearTimeout(illumDebounce);
+  if (immediate) run();
+  else illumDebounce = setTimeout(run, 60);
+}
+
+function sendCrosshair(patch) {
+  api('/api/crosshair', patch).then((xh) => {
+    if (state) state.crosshair = xh;
+    renderCrosshair(xh);
+  }).catch((e) => setMsg('camMsg', e.message, 'err'));
+}
+
+// --- Stream, Snapshots, Crosshair ---
+$('btnStream').onclick = async () => {
+  if (streamOn) {
+    toggleStreamUI(false);
+    await api('/api/camera/stream', { action: 'stop' }).catch(() => {});
+  } else {
+    toggleStreamUI(true);
+  }
+};
+$('btnSnap').onclick = () => window.open(`/api/camera/snapshot?download=1&t=${Date.now()}`, '_blank');
+$('btnSnapFull').onclick = () => window.open(`/api/camera/snapshot?full=1&download=1&t=${Date.now()}`, '_blank');
+$('btnCopyUrl').onclick = async () => {
+  const u = `${location.origin}/stream.mjpg`;
+  try {
+    await navigator.clipboard.writeText(u);
+    setMsg('camMsg', `Copied ${u}`, 'ok');
+  } catch {
+    prompt('MJPEG Stream URL:', u);
+  }
+};
+$('chkXhair').onchange = (e) => sendCrosshair({ enabled: e.target.checked });
+$('btnXhairTune').onclick = () => {
+  const open = $('xhairBox').classList.toggle('hide') === false;
+  $('viewBox').classList.toggle('pick', open);
+  $('btnXhairTune').classList.toggle('active', open);
+};
+$('xhStyle').onchange = (e) => sendCrosshair({ style: e.target.value });
+$('xhX').oninput = (e) => { $('xhXVal').textContent = `${e.target.value}%`; sendCrosshair({ x: Number(e.target.value) }); };
+$('xhY').oninput = (e) => { $('xhYVal').textContent = `${e.target.value}%`; sendCrosshair({ y: Number(e.target.value) }); };
+$('btnXhCenter').onclick = () => sendCrosshair({ x: 0, y: 0 });
+$('viewBox').onclick = (e) => {
+  if ($('xhairBox').classList.contains('hide')) return;
+  const r = $('viewBox').getBoundingClientRect();
+  const x = Number((((e.clientX - r.left) / r.width) * 100 - 50).toFixed(1));
+  const y = Number((((e.clientY - r.top) / r.height) * 100 - 50).toFixed(1));
+  sendCrosshair({ enabled: true, x, y });
+};
+
+// --- Profiles & Config Import/Export ---
+$('btnProfApply').onclick = async () => {
+  const name = $('profSel').value;
+  if (!name) return;
+  setMsg('camMsg', `Loading profile "${name}"...`);
+  try {
+    const s = await api('/api/profiles/apply', { name });
+    renderState(s, true);
+    setMsg('camMsg', `Applied profile "${name}".`, 'ok');
+  } catch (e) { setMsg('camMsg', e.message, 'err'); }
+};
+$('btnProfSave').onclick = async () => {
+  const name = prompt('Profile name:', $('profSel').value || 'My Profile');
+  if (!name || !name.trim()) return;
+  try {
+    const r = await api('/api/profiles/save', { name: name.trim() });
+    renderProfiles(r.profiles);
+    $('profSel').value = name.trim();
+    setMsg('camMsg', `Saved profile "${name.trim()}".`, 'ok');
+  } catch (e) { setMsg('camMsg', e.message, 'err'); }
+};
+$('btnProfDel').onclick = async () => {
+  const name = $('profSel').value;
+  if (!name || !confirm(`Delete profile "${name}"?`)) return;
+  try {
+    const r = await api('/api/profiles/delete', { name });
+    renderProfiles(r.profiles);
+    setMsg('camMsg', `Deleted "${name}".`);
+  } catch (e) { setMsg('camMsg', e.message, 'err'); }
+};
+$('btnExport').onclick = () => window.open('/api/config/export', '_blank');
+$('btnImport').onclick = () => $('impFile').click();
+$('impFile').onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try {
+    const json = JSON.parse(await f.text());
+    const s = await api('/api/config/import', json);
+    renderState(s, true);
+    setMsg('camMsg', 'Configuration imported and applied.', 'ok');
+  } catch (err) { setMsg('camMsg', `Import failed: ${err.message}`, 'err'); }
+};
+
+// --- Illumination & Safety ---
+$('illumModeSeg').onclick = (e) => { if (e.target.dataset.mode) sendIllum({ mode: e.target.dataset.mode }, true); };
+$('illumLinked').onchange = (e) => {
+  const linked = e.target.checked;
+  $('illumMasterWrap').classList.toggle('hide', !linked);
+  $('illumSplitWrap').classList.toggle('hide', linked);
+  sendIllum({ linked }, true);
+};
+$('illumBri').oninput = (e) => {
+  const v = Number(e.target.value);
+  $('illumBriVal').textContent = `${v}%`;
+  $('illumBank0').value = v; $('bank0Val').textContent = `${v}%`;
+  $('illumBank1').value = v; $('bank1Val').textContent = `${v}%`;
+  sendIllum({ brightness: v });
+};
+$('illumBank0').oninput = (e) => { $('bank0Val').textContent = `${e.target.value}%`; sendIllum({ bank0: Number(e.target.value) }); };
+$('illumBank1').oninput = (e) => { $('bank1Val').textContent = `${e.target.value}%`; sendIllum({ bank1: Number(e.target.value) }); };
+$('illumFreq').onchange = (e) => sendIllum({ frequency: Number(e.target.value) }, true);
+$('illumBlink').oninput = (e) => { $('blinkVal').textContent = `${e.target.value} ms`; sendIllum({ blinkMs: Number(e.target.value) }); };
+$('illumBreathe').oninput = (e) => { $('breatheVal').textContent = `${(Number(e.target.value) / 1000).toFixed(1)} s`; sendIllum({ breatheMs: Number(e.target.value) }); };
+const saveSafety = () => api('/api/safety', {
+  thermalCutoffC: Number($('safeTemp').value),
+  autoOffMin: Number($('safeMin').value),
+  clearNotice: true,
+}).then((s) => {
+  $('safeTemp').value = s.thermalCutoffC;
+  $('safeMin').value = s.autoOffMin;
+  setMsg('pwmMsg', 'Safety settings saved.', 'ok');
+}).catch((e) => setMsg('pwmMsg', e.message, 'err'));
+$('safeTemp').onchange = saveSafety;
+$('safeMin').onchange = saveSafety;
+
+// --- Status LEDs ---
+$('greenSeg').onclick = (e) => {
+  if (e.target.dataset.v) api('/api/leds/status', { green: e.target.dataset.v }).then(() => setSeg('greenSeg', 'v', e.target.dataset.v));
+};
+$('yellowSeg').onclick = (e) => {
+  if (e.target.dataset.v) api('/api/leds/status', { yellow: e.target.dataset.v }).then(() => setSeg('yellowSeg', 'v', e.target.dataset.v));
+};
+$('btnIdentify').onclick = () => api('/api/leds/identify', {});
+
+// --- Camera Controls ---
+for (const [inp, lbl] of [['camFps','fpsVal'],['camQual','qualVal'],['camEv','evVal'],['camShutter','shutterVal'],['camGain','gainVal'],['camAwbR','awbRVal'],['camAwbB','awbBVal'],['camPanX','panXVal'],['camPanY','panYVal'],['camBri','briVal'],['camCon','conVal'],['camSat','satVal'],['camSha','shaVal']]) {
+  $(inp).oninput = () => { $(lbl).textContent = $(inp).value; };
+}
+$('camZoom').oninput = () => { $('zoomVal').textContent = `${Number($('camZoom').value).toFixed(2).replace(/\.00$/, '.0')}x`; };
+$('camRes').onchange = () => {
+  const maxFps = { '640x480': 60, '1296x972': 46, '1920x1080': 30, '2592x1944': 15 }[$('camRes').value] || 30;
+  $('camFps').max = maxFps;
+  if (Number($('camFps').value) > maxFps) { $('camFps').value = maxFps; $('fpsVal').textContent = maxFps; }
+};
+$('camExpMode').onchange = () => {
+  const m = $('camExpMode').value === 'manual';
+  $('evWrap').classList.toggle('hide', m);
+  $('shutterWrap').classList.toggle('hide', !m);
+  $('gainWrap').classList.toggle('hide', !m);
+};
+$('camAwb').onchange = () => $('awbGainsWrap').classList.toggle('hide', $('camAwb').value !== 'custom');
+
+$('btnCamApply').onclick = async () => {
+  setMsg('camMsg', 'Applying camera settings...');
+  try {
+    const c = await api('/api/camera/config', {
+      resolution: $('camRes').value,
+      framerate: Number($('camFps').value),
+      quality: Number($('camQual').value),
+      exposureMode: $('camExpMode').value,
+      ev: Number($('camEv').value),
+      shutter: Number($('camShutter').value),
+      gain: Number($('camGain').value),
+      awb: $('camAwb').value,
+      awbRed: Number($('camAwbR').value),
+      awbBlue: Number($('camAwbB').value),
+      metering: $('camMeter').value,
+      flicker: $('camFlicker').value,
+      denoise: $('camDenoise').value,
+      zoom: Number($('camZoom').value),
+      panX: Number($('camPanX').value),
+      panY: Number($('camPanY').value),
+      brightness: Number($('camBri').value),
+      contrast: Number($('camCon').value),
+      saturation: Number($('camSat').value),
+      sharpness: Number($('camSha').value),
+      hflip: $('camHflip').checked,
+      vflip: $('camVflip').checked,
+      rotation: $('camRot180').checked ? 180 : 0,
+    });
+    syncCameraControls(c);
+    setMsg('camMsg', c.error || 'Camera settings applied.', c.error ? 'err' : 'ok');
+  } catch (e) { setMsg('camMsg', e.message, 'err'); }
+};
+
+$('btnCamReset').onclick = async () => {
+  const c = await api('/api/camera/config', {
+    resolution: '640x480', framerate: 30, quality: 80, exposureMode: 'auto', ev: 0,
+    shutter: 10000, gain: 2, awb: 'auto', awbRed: 1.5, awbBlue: 1.5,
+    metering: 'centre', flicker: 'off', denoise: 'auto', zoom: 1, panX: 0, panY: 0,
+    brightness: 0, contrast: 1, saturation: 1, sharpness: 1, hflip: false, vflip: false, rotation: 0,
+  });
+  syncCameraControls(c);
+  setMsg('camMsg', 'Camera defaults restored.', 'ok');
+};
+
+// --- Management Tabs ---
+$('mgmtTabs').onclick = (e) => {
+  const tab = e.target.dataset.tab;
+  if (!tab) return;
+  for (const b of $('mgmtTabs').querySelectorAll('button')) b.classList.toggle('active', b.dataset.tab === tab);
+  for (const id of ['net', 'diag', 'logs', 'auth']) $('tab-' + id).classList.toggle('hide', id !== tab);
+  if (tab === 'net') loadNetwork();
+  if (tab === 'logs') loadLogs();
+};
+
+// --- Network Tab ---
+async function loadNetwork() {
+  try {
+    const n = await api('/api/network');
+    $('netHost').value = n.hostname || '';
+    $('netMode').value = n.mode || 'dhcp';
+    $('netStaticWrap').classList.toggle('hide', n.mode !== 'static');
+    const [ip, pref] = (n.address || '').split('/');
+    $('netIp').value = ip || '';
+    $('netPrefix').value = pref || 24;
+    $('netGw').value = n.gateway || '';
+    $('netDns').value = n.dns || '';
+    setMsg('netMsg', `Active: ${n.currentIp || 'none'} · mDNS: ${n.mdns}`);
+  } catch (e) { setMsg('netMsg', e.message, 'err'); }
+}
+$('netMode').onchange = () => $('netStaticWrap').classList.toggle('hide', $('netMode').value !== 'static');
+$('btnNetReload').onclick = loadNetwork;
+$('btnFrcFill').onclick = () => {
+  const team = parseInt($('frcTeam').value, 10);
+  const unit = Math.min(254, Math.max(2, parseInt($('frcUnit').value, 10) || 11));
+  if (!team || team < 1 || team > 25599) return setMsg('netMsg', 'Enter a valid FRC team number (1–25599).', 'err');
+  const te = Math.floor(team / 100), am = team % 100;
+  $('netIp').value = `10.${te}.${am}.${unit}`;
+  $('netPrefix').value = 24;
+  $('netGw').value = `10.${te}.${am}.1`;
+  setMsg('netMsg', `Filled FRC Team ${team} static IP (click Apply Network to save).`, 'ok');
+};
+$('btnNetApply').onclick = async () => {
+  const mode = $('netMode').value;
+  const hostname = $('netHost').value.trim();
+  const payload = { hostname, mode };
+  if (mode === 'static') {
+    payload.ip = $('netIp').value.trim();
+    payload.prefix = Number($('netPrefix').value);
+    payload.gateway = $('netGw').value.trim();
+    payload.dns = $('netDns').value.trim();
+  }
+  const msg = mode === 'static'
+    ? `Apply hostname "${hostname}" and Static IP ${payload.ip}/${payload.prefix}? You may need to reconnect at the new IP.`
+    : `Apply hostname "${hostname}" and switch eth0 to DHCP?`;
+  if (!confirm(msg)) return;
+  try {
+    const r = await api('/api/network', payload);
+    setMsg('netMsg', `Applied: ${r.actions.join(', ') || 'no changes'}.${r.ipChanging ? ' Reconnecting interface...' : ''}`, 'ok');
+  } catch (e) { setMsg('netMsg', e.message, 'err'); }
+};
+
+// --- Hardware & EEPROM Tab ---
+$('btnHwRefresh').onclick = async () => {
+  $('diagOut').textContent = 'Inspecting hardware...';
+  const hw = await api('/api/hardware');
+  $('diagOut').textContent = [
+    `Camera: ${hw.camera || 'none'}`,
+    `PWM: ${hw.pwm.ready ? 'OK' : 'ERR'} (${hw.pwm.channels.join(', ')})`,
+    `Status LEDs: green=${hw.statusLeds.green}, yellow=${hw.statusLeds.yellow}`,
+    `I2C Buses:\n  ${hw.i2cBuses.map((b) => `${b.device} - ${b.label}`).join('\n  ') || 'none'}`,
+    `USB Devices:\n  ${hw.usb.join('\n  ') || 'none'}`,
+    `Key GPIOs:\n  ${hw.gpio.join('\n  ')}`,
+  ].join('\n');
+};
+$('btnI2cScan').onclick = async () => {
+  $('diagOut').textContent = 'Scanning I2C buses...';
+  const r = await api('/api/i2c/scan', {});
+  if (r.error) { $('diagOut').textContent = `I2C scan error: ${r.error}`; return; }
+  const lines = Object.entries(r.buses || {}).map(([bus, info]) => {
+    if (info.error) return `i2c-${bus}: ERROR ${info.error}`;
+    const list = info.devices.length ? info.devices.map((d) => `${d.addr} [${d.info}]`).join(', ') : '(no devices)';
+    return `i2c-${bus}: ${list}`;
+  });
+  $('diagOut').textContent = lines.join('\n') || 'No I2C buses found';
+};
+$('btnEepRead').onclick = async () => {
+  const sz = $('eepSize').value;
+  $('diagOut').textContent = `Reading ${sz} bytes from EEPROM 0x50 on i2c-10...`;
+  try {
+    const e = await api(`/api/eeprom?size=${sz}`);
+    $('diagOut').textContent = `EEPROM i2c-${e.bus} @ ${e.addr} (${e.size} B) — ${e.blank ? 'Blank (all 0xFF/0x00)' : `${e.nonBlankBytes} non-blank bytes`}\n\n${e.hexdump}`;
+  } catch (err) { $('diagOut').textContent = `EEPROM error: ${err.message}`; }
+};
+$('btnEepDl').onclick = () => window.open(`/api/eeprom?size=${$('eepSize').value}&raw=1`, '_blank');
+
+// --- Logs Tab ---
+async function loadLogs() {
+  $('logOut').textContent = 'Loading logs...';
+  try {
+    const r = await api(`/api/logs?source=${$('logSrc').value}&lines=${$('logLines').value}`);
+    $('logOut').textContent = r.text;
+    $('logOut').scrollTop = $('logOut').scrollHeight;
+  } catch (e) { $('logOut').textContent = `Error: ${e.message}`; }
+}
+$('btnLogRefresh').onclick = loadLogs;
+$('logSrc').onchange = loadLogs;
+$('logLines').onchange = loadLogs;
+
+// --- Security / Auth Tab ---
+$('btnAuthEnable').onclick = async () => {
+  const username = $('authUser').value.trim();
+  const password = $('authPass').value;
+  try {
+    await api('/api/auth', { enabled: true, username, password });
+    $('authPass').value = '';
+    setMsg('authMsg', `Basic Auth enabled for "${username}". Your browser will prompt on next request.`, 'ok');
+    poll(false);
+  } catch (e) { setMsg('authMsg', e.message, 'err'); }
+};
+$('btnAuthDisable').onclick = async () => {
+  if (!confirm('Disable HTTP Basic Auth for this panel?')) return;
+  try {
+    await api('/api/auth', { enabled: false });
+    setMsg('authMsg', 'Basic Auth disabled.', 'ok');
+    poll(false);
+  } catch (e) { setMsg('authMsg', e.message, 'err'); }
+};
+
+// --- Power ---
+async function doPower(action) {
+  if (!confirm(`Are you sure you want to ${action} this Limelight 3?`)) return;
+  try {
+    await api('/api/system/power', { action, confirm: true });
+    $('connDot').classList.add('off');
+    alert(`Device is going down for ${action}...`);
+  } catch (e) { alert(`Failed: ${e.message}`); }
+}
+$('btnReboot').onclick = () => doPower('reboot');
+$('btnPoweroff').onclick = () => doPower('poweroff');
+
+async function poll(first = false) {
+  try {
+    const s = await api('/api/state');
+    renderState(s, first);
+  } catch {
+    $('connDot').classList.add('off');
+  }
+}
+
+(async () => {
+  try {
+    const h = await api('/api/history');
+    hist = h.history || [];
+    renderHistory();
+  } catch {}
+  await poll(true);
+  loadNetwork();
+  setInterval(() => poll(false), 2000);
+})();
+</script>
+</body>
+</html>
