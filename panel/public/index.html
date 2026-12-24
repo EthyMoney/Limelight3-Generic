@@ -6,7 +6,8 @@
 <title>Limelight 3 Control Panel</title>
 <style>
 :root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--bd:#30363d;--tx:#e6edf3;--mut:#8b949e;--g:#22c55e;--g2:#16a34a;--y:#eab308;--r:#ef4444;--b:#3b82f6}
-*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#30363d #0d1117}
+*{box-sizing:border-box}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#30363d #0d1117}}
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-track{background:#0d1117}
 ::-webkit-scrollbar-thumb{background:#30363d;border-radius:4px;border:2px solid #0d1117}
