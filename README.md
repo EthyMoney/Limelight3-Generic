@@ -6,6 +6,21 @@ At the end of the day, a Limelight 3 is a ruggedized **Raspberry Pi Compute Modu
 
 ---
 
+## Screenshots
+
+### Main Dashboard (Live OV5647 Stream, Crosshair, PWM LEDs & Telemetry Sparklines)
+![Limelight 3 Web Panel Dashboard](docs/dashboard.png)
+
+### Camera Settings & Hardware / I2C / EEPROM Diagnostics
+![Camera Controls and Hardware Diagnostics](docs/controls-diagnostics.png)
+
+### Mobile Responsive View
+<p align="center">
+  <img src="docs/mobile.png" alt="Limelight 3 Mobile Web UI" width="360">
+</p>
+
+---
+
 ## What's Included
 
 1. **Automated Fresh-Image Setup (`install.sh`)**
